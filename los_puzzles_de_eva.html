@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2E5A44">
+    <title>Los Puzzles de Eva</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232E5A44'/><path d='M25 32 H43 C43 24 57 24 57 32 H75 V45 C83 45 83 59 75 59 V75 H57 C57 67 43 67 43 75 H25 V59 C33 59 33 45 25 45 Z' fill='%23FAF8F5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232E5A44'/><path d='M25 32 H43 C43 24 57 24 57 32 H75 V45 C83 45 83 59 75 59 V75 H57 C57 67 43 67 43 75 H25 V59 C33 59 33 45 25 45 Z' fill='%23FAF8F5'/></svg>">
+
+    <style>
+        :root {
+            --bg-paper: #FAF8F5;
+            --card-bg: #FFFFFF;
+            --ink-primary: #1E242B;
+            --ink-secondary: #5C6672;
+            --accent: #2E5A44;
+            --accent-comp: #B85D19;
+            --accent-gold: #A67C52;
+            --border: #E5E0D8;
+        }
+        * { box-sizing: border-box; font-family: 'Georgia', serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg-paper);
+            color: var(--ink-primary);
+            margin: 0 auto;
+            padding: 16px;
+            max-width: 600px;
+            padding-bottom: 50px;
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        h1 { margin: 0; font-size: 1.6rem; color: var(--accent); letter-spacing: 0.5px; }
+        p.subtitle { margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-secondary); font-style: italic; }
+        
+        .stats-bar {
+            display: flex; justify-content: space-around;
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px; margin-bottom: 16px;
+            font-family: system-ui, sans-serif; font-size: 0.8rem; text-align: center;
+        }
+        .stats-bar strong { display: block; font-size: 1.1rem; color: var(--accent); }
+
+        .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+        .tab {
+            flex: 1; padding: 10px 4px; text-align: center;
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+            font-family: system-ui, sans-serif; font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .search-box {
+            width: 100%; padding: 10px 12px; margin-bottom: 14px;
+            border: 1px solid var(--border); border-radius: 20px;
+            font-family: system-ui, sans-serif; font-size: 0.9rem;
+            background: var(--card-bg);
+        }
+        .form-card {
+            background: var(--card-bg); padding: 15px; border-radius: 10px;
+            border: 1px solid var(--border); margin-bottom: 18px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .form-title { font-family: system-ui, sans-serif; font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; color: var(--ink-secondary); }
+        input, select, textarea {
+            width: 100%; padding: 10px; margin: 5px 0 10px;
+            border: 1px solid var(--border); border-radius: 6px;
+            font-family: system-ui, sans-serif; font-size: 0.92rem;
+            background: #FAFAFA;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+        .file-label {
+            display: block; padding: 10px; margin: 5px 0 12px;
+            border: 1px dashed var(--accent); border-radius: 6px;
+            text-align: center; font-family: system-ui, sans-serif;
+            font-size: 0.85rem; color: var(--accent); cursor: pointer;
+            background: #F4F9F6;
+        }
+        button {
+            width: 100%; padding: 12px; background: var(--ink-primary);
+            color: white; border: none; border-radius: 6px;
+            font-family: system-ui, sans-serif; font-weight: bold; cursor: pointer;
+            font-size: 0.92rem;
+        }
+        button.secondary { background: var(--ink-secondary); margin-top: 8px; font-size: 0.82rem; padding: 9px; }
+        
+        .item-card {
+            background: var(--card-bg); padding: 14px; border-radius: 10px;
+            border-left: 4px solid var(--accent); margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            display: flex; gap: 12px; align-items: flex-start;
+        }
+        .item-thumb {
+            width: 68px; height: 68px; border-radius: 6px;
+            object-fit: cover; border: 1px solid var(--border);
+            flex-shrink: 0; cursor: pointer; background: #F0ECE6;
+        }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h3 { margin: 0 0 4px; font-size: 1.05rem; word-wrap: break-word; }
+        .item-meta { font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.35; }
+        .item-loc { font-family: system-ui, sans-serif; font-size: 0.8rem; color: #2E5A44; font-weight: 600; margin-top: 4px; }
+        .item-notes { font-family: system-ui, sans-serif; font-size: 0.8rem; color: #4A5568; background: #F8F7F4; padding: 6px 8px; border-radius: 5px; margin-top: 6px; white-space: pre-wrap; }
+        
+        .badge {
+            display: inline-block; padding: 3px 8px; border-radius: 12px;
+            font-size: 0.75rem; font-family: system-ui, sans-serif; font-weight: bold;
+            background: #F0ECE6; color: var(--ink-primary); margin-top: 6px; margin-right: 4px;
+        }
+        .badge.done { background: #E6F4EA; color: #137333; }
+        .badge.wip { background: #FEF7E0; color: #B06000; }
+        .badge.time { background: #E8F0FE; color: #1967D2; }
+        .badge.comp { background: #FCE8E6; color: #C5221F; }
+        
+        .actions { display: flex; flex-direction: column; gap: 6px; }
+        .btn-small { padding: 6px 10px; font-size: 0.78rem; width: auto; }
+        .btn-edit { background: #2E5A44; }
+        .btn-del { background: #D93025; }
+        .btn-move { background: var(--accent-gold); }
+        .btn-ics { background: var(--accent-comp); }
+
+        /* Calendario */
+        .cal-box {
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 10px; padding: 12px; margin-bottom: 16px;
+            font-family: system-ui, sans-serif;
+        }
+        .cal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; font-weight: bold; color: var(--accent-comp);
+        }
+        .cal-nav {
+            width: auto; padding: 4px 12px; background: #F0ECE6; color: var(--ink-primary);
+            font-size: 0.9rem;
+        }
+        .cal-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+        }
+        .cal-dow { font-size: 0.72rem; font-weight: bold; color: var(--ink-secondary); padding-bottom: 4px; }
+        .cal-day {
+            padding: 7px 2px; border-radius: 6px; font-size: 0.82rem;
+            background: #FAF8F5; position: relative; cursor: pointer;
+        }
+        .cal-day.empty { background: transparent; cursor: default; }
+        .cal-day.today { border: 1.5px solid var(--accent); font-weight: bold; }
+        .cal-day.has-event { background: #FCE8E6; color: #C5221F; font-weight: bold; }
+        .cal-day.has-event::after {
+            content: '🏆'; display: block; font-size: 0.65rem; line-height: 1; margin-top: 2px;
+        }
+
+        /* Modales */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); z-index: 1000;
+            justify-content: center; align-items: center; padding: 16px;
+            overflow-y: auto;
+        }
+        #photo-modal img { max-width: 100%; max-height: 90%; border-radius: 8px; }
+        .edit-card {
+            background: var(--bg-paper); width: 100%; max-width: 480px;
+            padding: 20px; border-radius: 12px; border: 1px solid var(--border);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .edit-card h3 { margin-top: 0; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        .edit-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+        .backup-zone { margin-top: 30px; padding-top: 15px; border-top: 1px dashed var(--border); text-align: center; }
+        .dedication { font-size: 0.85rem; color: var(--accent); margin-top: 15px; font-style: italic; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🧩 Los Puzzles de Eva</h1>
+    <p class="subtitle">Colección personal, tiempos y calendario de competiciones</p>
+</header>
+
+<div class="stats-bar">
+    <div><strong id="stat-total">0</strong>Puzles</div>
+    <div><strong id="stat-piezas">0</strong>Piezas Totales</div>
+    <div><strong id="stat-eventos">0</strong>Competiciones</div>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('puzzles', this)">Mis Puzzles</div>
+    <div class="tab" onclick="switchTab('eventos', this)">Torneos 🏆</div>
+    <div class="tab" onclick="switchTab('deseos', this)">Deseos ✨</div>
+</div>
+
+<input type="text" id="buscador" class="search-box" placeholder="🔍 Buscar puzle, marca, piezas, torneo o ubicación..." onkeyup="render()">
+
+<!-- SECCIÓN PUZZLES -->
+<div id="sec-puzzles">
+    <details class="form-card">
+        <summary class="form-title" style="cursor:pointer;">+ Añadir nuevo puzle</summary>
+        <div style="margin-top:10px;">
+            <input type="text" id="pz-marca" placeholder="Marca (ej. Ravensburger, Educa, Clementoni)">
+            <input type="text" id="pz-nombre" placeholder="Título del puzle">
+            <input type="number" id="pz-piezas" placeholder="Número de piezas (ej. 500, 1000, 2000)">
+            <select id="pz-estado">
+                <option value="Pendiente">Estado: Pendiente por hacer</option>
+                <option value="En proceso">Estado: En la mesa / En proceso</option>
+                <option value="Completado">Estado: Completado</option>
+            </select>
+            <input type="text" id="pz-tiempo" placeholder="Tiempo de montaje / récord (ej. 1h 45m, opcional)">
+            <input type="text" id="pz-ubicacion" placeholder="📍 ¿Dónde está guardado? (ej. Estantería salón, Armario)">
+            <textarea id="pz-notas" placeholder="Notas (artista, fecha de montaje, si falta alguna pieza...)"></textarea>
+            <label class="file-label">
+                📷 Foto de la caja o montaje (opcional)
+                <input type="file" id="pz-foto" accept="image/*" style="display:none" onchange="previewLabel(this, 'pz-foto-txt')">
+                <span id="pz-foto-txt" style="display:block; font-size:0.75rem; color:#5C6672;"></span>
+            </label>
+            <button onclick="addPuzzle()" style="background: var(--accent);">Guardar en Colección</button>
+        </div>
+    </details>
+    <div id="lista-puzzles"></div>
+</div>
+
+<!-- SECCIÓN TORNEOS Y CALENDARIO -->
+<div id="sec-eventos" style="display:none;">
+    <div class="cal-box">
+        <div class="cal-header">
+            <button class="cal-nav" onclick="cambiarMes(-1)">◀</button>
+            <span id="cal-mes-titulo">Mes Año</span>
+            <button class="cal-nav" onclick="cambiarMes(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <details class="form-card">
+        <summary class="form-title" style="cursor:pointer;">+ Añadir competición o quedada</summary>
+        <div style="margin-top:10px;">
+            <input type="text" id="ev-nombre" placeholder="Nombre del torneo (ej. Campeonato Nacional, Torneo Local)">
+            <input type="date" id="ev-fecha">
+            <input type="text" id="ev-lugar" placeholder="Ciudad o recinto">
+            <select id="ev-categoria">
+                <option value="Parejas">Categoría: Parejas</option>
+                <option value="Individual">Categoría: Individual</option>
+                <option value="Equipos">Categoría: Equipos</option>
+                <option value="Maratón / Otro">Categoría: Maratón / Otro</option>
+            </select>
+            <input type="number" id="ev-piezas" placeholder="Piezas a montar (ej. 500, 1000)">
+            <input type="text" id="ev-resultado" placeholder="Resultado / Tiempo oficial (rellenar tras competir)">
+            <textarea id="ev-notas" placeholder="Notas (puzle del torneo, puesto obtenido, compañeros...)"></textarea>
+            <button onclick="addEvento()" style="background: var(--accent-comp);">Guardar en Calendario</button>
+        </div>
+    </details>
+    <div id="lista-eventos"></div>
+</div>
+
+<!-- SECCIÓN DESEOS -->
+<div id="sec-deseos" style="display:none;">
+    <div class="form-card">
+        <div class="form-title">Próximos puzles deseados</div>
+        <input type="text" id="d-item" placeholder="Marca y título (ej. Ravensburger Jardín Secreto 1000)">
+        <input type="text" id="d-notas" placeholder="Detalles, edición o enlace de referencia">
+        <button onclick="addDeseo()" style="background: var(--accent-gold);">Añadir a Lista de Deseos</button>
+    </div>
+    <div id="lista-deseos"></div>
+</div>
+
+<!-- COPIA DE SEGURIDAD -->
+<div class="backup-zone">
+    <p class="item-meta">Copia de seguridad automática activada al abrir.<br>Tus datos se guardan 100% privados en este dispositivo.</p>
+    <button class="secondary" onclick="exportarDatos(false)">⬇️ Descargar Copia Manual (.json)</button>
+    <button class="secondary" id="btn-auto-restore" style="display:none; background:#2E5A44;" onclick="restaurarRespaldoInterno()">🔄 Restaurar Último Respaldo Automático</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarDatos(event)">
+    <button class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Importar Archivo de Copia</button>
+    <p class="dedication">Para mi princesa: pieza a pieza y siempre juntos.</p>
+</div>
+
+<!-- MODAL FOTO AMPLIADA -->
+<div id="photo-modal" class="modal-overlay" onclick="this.style.display='none'">
+    <img id="modal-img" src="">
+</div>
+
+<!-- MODAL DE EDICIÓN -->
+<div id="edit-modal" class="modal-overlay">
+    <div class="edit-card">
+        <h3 id="edit-title">Editar registro</h3>
+        <div id="edit-fields"></div>
+        <div class="edit-actions">
+            <button onclick="guardarEdicion()" style="background: var(--accent);">Guardar Cambios</button>
+            <button onclick="cerrarEdicion()" style="background: var(--ink-secondary);">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let data = JSON.parse(localStorage.getItem('puzzles_eva_db_v1')) || { puzzles: [], eventos: [], deseos: [] };
+    let editContext = null;
+    let calDate = new Date();
+
+    function save() {
+        try {
+            localStorage.setItem('puzzles_eva_db_v1', JSON.stringify(data));
+            render();
+        } catch (e) {
+            alert('Memoria llena. Exporta una copia de seguridad o elimina alguna foto antigua.');
+        }
+    }
+
+    function autoBackupOnOpen() {
+        const hasRecords = data.puzzles.length > 0 || data.eventos.length > 0 || data.deseos.length > 0;
+        if (!hasRecords) return;
+        try {
+            localStorage.setItem('puzzles_eva_auto_snapshot', JSON.stringify({
+                fecha: new Date().toLocaleString(),
+                datos: data
+            }));
+        } catch (e) {}
+        exportarDatos(true);
+    }
+
+    function exportarDatos(isAuto = false) {
+        const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const now = new Date();
+        const stamp = now.toISOString().slice(0,10) + '_' + now.toTimeString().slice(0,5).replace(':','-');
+        a.href = url;
+        a.download = isAuto ? `los_puzzles_de_eva_auto_${stamp}.json` : `los_puzzles_de_eva_manual_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function restaurarRespaldoInterno() {
+        const raw = localStorage.getItem('puzzles_eva_auto_snapshot');
+        if (!raw) return;
+        const snap = JSON.parse(raw);
+        if (confirm(`¿Restaurar la copia automática guardada el ${snap.fecha}?`)) {
+            data = snap.datos;
+            save();
+            alert('¡Colección restaurada con éxito!');
+        }
+    }
+
+    function switchTab(tab, el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('sec-puzzles').style.display = tab === 'puzzles' ? 'block' : 'none';
+        document.getElementById('sec-eventos').style.display = tab === 'eventos' ? 'block' : 'none';
+        document.getElementById('sec-deseos').style.display = tab === 'deseos' ? 'block' : 'none';
+        if (tab === 'eventos') renderCalendario();
+    }
+
+    function previewLabel(input, spanId) {
+        document.getElementById(spanId).innerText = input.files.length > 0 ? '✓ Imagen seleccionada' : '';
+    }
+
+    function procesarImagen(fileInput) {
+        return new Promise((resolve) => {
+            const file = fileInput.files[0];
+            if (!file) return resolve(null);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX = 500;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } }
+                    else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function addPuzzle() {
+        const marca = document.getElementById('pz-marca').value.trim();
+        const nombre = document.getElementById('pz-nombre').value.trim();
+        if (!marca || !nombre) return alert('Indica al menos marca y título del puzle.');
+        
+        const foto = await procesarImagen(document.getElementById('pz-foto'));
+        data.puzzles.unshift({
+            id: Date.now(),
+            marca,
+            nombre,
+            piezas: parseInt(document.getElementById('pz-piezas').value) || 0,
+            estado: document.getElementById('pz-estado').value,
+            tiempo: document.getElementById('pz-tiempo').value.trim(),
+            ubicacion: document.getElementById('pz-ubicacion').value.trim(),
+            notas: document.getElementById('pz-notas').value.trim(),
+            foto
+        });
+        
+        ['pz-marca', 'pz-nombre', 'pz-piezas', 'pz-tiempo', 'pz-ubicacion', 'pz-notas', 'pz-foto'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('pz-foto-txt').innerText = '';
+        save();
+    }
+
+    function addEvento() {
+        const nombre = document.getElementById('ev-nombre').value.trim();
+        const fecha = document.getElementById('ev-fecha').value;
+        if (!nombre || !fecha) return alert('Indica el nombre del torneo y la fecha.');
+
+        data.eventos.push({
+            id: Date.now(),
+            nombre,
+            fecha,
+            lugar: document.getElementById('ev-lugar').value.trim(),
+            categoria: document.getElementById('ev-categoria').value,
+            piezas: parseInt(document.getElementById('ev-piezas').value) || 0,
+            resultado: document.getElementById('ev-resultado').value.trim(),
+            notas: document.getElementById('ev-notas').value.trim()
+        });
+        data.eventos.sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+        ['ev-nombre', 'ev-fecha', 'ev-lugar', 'ev-piezas', 'ev-resultado', 'ev-notas'].forEach(id => document.getElementById(id).value = '');
+        save();
+        renderCalendario();
+    }
+
+    function addDeseo() {
+        const item = document.getElementById('d-item').value.trim();
+        if (!item) return alert('Escribe qué puzle te gustaría añadir.');
+        data.deseos.unshift({
+            id: Date.now(),
+            item,
+            notas: document.getElementById('d-notas').value.trim()
+        });
+        document.getElementById('d-item').value = '';
+        document.getElementById('d-notas').value = '';
+        save();
+    }
+
+    function moverAColeccion(id) {
+        const d = data.deseos.find(x => x.id === id);
+        const partes = d.item.split(' ');
+        const marca = prompt('Confirmar Marca:', partes[0] || '');
+        const nombre = prompt('Confirmar Título:', partes.slice(1).join(' ') || d.item);
+        if (marca && nombre) {
+            data.puzzles.unshift({
+                id: Date.now(), marca, nombre, piezas: 1000,
+                estado: 'Pendiente', tiempo: '', ubicacion: '', notas: d.notas || '', foto: null
+            });
+            data.deseos = data.deseos.filter(x => x.id !== id);
+            save();
+            alert('¡Movido a Mis Puzzles!');
+        }
+    }
+
+    function descargarICS(id) {
+        const ev = data.eventos.find(x => x.id === id);
+        if (!ev) return;
+        const dt = ev.fecha.replace(/-/g, '');
+        const desc = `${ev.categoria}${ev.piezas ? ' - ' + ev.piezas + ' piezas' : ''}. ${ev.notas || ''}`;
+        const ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Los Puzzles de Eva//ES',
+            'BEGIN:VEVENT',
+            `DTSTART;VALUE=DATE:${dt}`,
+            `DTEND;VALUE=DATE:${dt}`,
+            `SUMMARY:🏆 ${ev.nombre}`,
+            `LOCATION:${ev.lugar || ''}`,
+            `DESCRIPTION:${desc.replace(/\n/g, ' ')}`,
+            'END:VEVENT',
+            'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `torneo_${ev.fecha}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    function abrirEdicion(tipo, id) {
+        editContext = { tipo, id };
+        const fields = document.getElementById('edit-fields');
+        
+        if (tipo === 'puzzles') {
+            const pz = data.puzzles.find(x => x.id === id);
+            document.getElementById('edit-title').innerText = 'Editar Puzle';
+            fields.innerHTML = `
+                <label class="item-meta">Marca</label>
+                <input type="text" id="ed-pz-marca" value="${pz.marca.replace(/"/g, '&quot;')}">
+                <label class="item-meta">Título</label>
+                <input type="text" id="ed-pz-nombre" value="${pz.nombre.replace(/"/g, '&quot;')}">
+                <label class="item-meta">Piezas</label>
+                <input type="number" id="ed-pz-piezas" value="${pz.piezas || ''}">
+                <label class="item-meta">Estado</label>
+                <select id="ed-pz-estado">
+                    <option value="Pendiente" ${pz.estado === 'Pendiente' ? 'selected' : ''}>Pendiente por hacer</option>
+                    <option value="En proceso" ${pz.estado === 'En proceso' ? 'selected' : ''}>En la mesa / En proceso</option>
+                    <option value="Completado" ${pz.estado === 'Completado' ? 'selected' : ''}>Completado</option>
+                </select>
+                <label class="item-meta">Tiempo de montaje</label>
+                <input type="text" id="ed-pz-tiempo" value="${(pz.tiempo || '').replace(/"/g, '&quot;')}">
+                <label class="item-meta">📍 Ubicación</label>
+                <input type="text" id="ed-pz-ubicacion" value="${(pz.ubicacion || '').replace(/"/g, '&quot;')}">
+                <label class="item-meta">Notas</label>
+                <textarea id="ed-pz-notas">${pz.notas || ''}</textarea>
+                <label class="file-label">
+                    📷 Cambiar fotografía (opcional)
+                    <input type="file" id="ed-pz-foto" accept="image/*" style="display:none" onchange="previewLabel(this, 'ed-pz-foto-txt')">
+                    <span id="ed-pz-foto-txt" style="display:block; font-size:0.75rem; color:#5C6672;"></span>
+                </label>
+            `;
+        } else if (tipo === 'eventos') {
+            const ev = data.eventos.find(x => x.id === id);
+            document.getElementById('edit-title').innerText = 'Editar Competición';
+            fields.innerHTML = `
+                <label class="item-meta">Nombre del torneo</label>
+                <input type="text" id="ed-ev-nombre" value="${ev.nombre.replace(/"/g, '&quot;')}">
+                <label class="item-meta">Fecha</label>
+                <input type="date" id="ed-ev-fecha" value="${ev.fecha}">
+                <label class="item-meta">Lugar</label>
+                <input type="text" id="ed-ev-lugar" value="${(ev.lugar || '').replace(/"/g, '&quot;')}">
+                <label class="item-meta">Categoría</label>
+                <select id="ed-ev-categoria">
+                    <option value="Parejas" ${ev.categoria === 'Parejas' ? 'selected' : ''}>Parejas</option>
+                    <option value="Individual" ${ev.categoria === 'Individual' ? 'selected' : ''}>Individual</option>
+                    <option value="Equipos" ${ev.categoria === 'Equipos' ? 'selected' : ''}>Equipos</option>
+                    <option value="Maratón / Otro" ${ev.categoria === 'Maratón / Otro' ? 'selected' : ''}>Maratón / Otro</option>
+                </select>
+                <label class="item-meta">Piezas</label>
+                <input type="number" id="ed-ev-piezas" value="${ev.piezas || ''}">
+                <label class="item-meta">Resultado / Tiempo oficial</label>
+                <input type="text" id="ed-ev-resultado" value="${(ev.resultado || '').replace(/"/g, '&quot;')}">
+                <label class="item-meta">Notas</label>
+                <textarea id="ed-ev-notas">${ev.notas || ''}</textarea>
+            `;
+        } else if (tipo === 'deseos') {
+            const d = data.deseos.find(x => x.id === id);
+            document.getElementById('edit-title').innerText = 'Editar Deseo';
+            fields.innerHTML = `
+                <label class="item-meta">Puzle deseado</label>
+                <input type="text" id="ed-d-item" value="${d.item.replace(/"/g, '&quot;')}">
+                <label class="item-meta">Notas o detalles</label>
+                <textarea id="ed-d-notas">${d.notas || ''}</textarea>
+            `;
+        }
+        document.getElementById('edit-modal').style.display = 'flex';
+    }
+
+    function cerrarEdicion() {
+        document.getElementById('edit-modal').style.display = 'none';
+        editContext = null;
+    }
+
+    async function guardarEdicion() {
+        if (!editContext) return;
+        const { tipo, id } = editContext;
+
+        if (tipo === 'puzzles') {
+            const pz = data.puzzles.find(x => x.id === id);
+            const marca = document.getElementById('ed-pz-marca').value.trim();
+            const nombre = document.getElementById('ed-pz-nombre').value.trim();
+            if (!marca || !nombre) return alert('Marca y título son obligatorios.');
+            pz.marca = marca;
+            pz.nombre = nombre;
+            pz.piezas = parseInt(document.getElementById('ed-pz-piezas').value) || 0;
+            pz.estado = document.getElementById('ed-pz-estado').value;
+            pz.tiempo = document.getElementById('ed-pz-tiempo').value.trim();
+            pz.ubicacion = document.getElementById('ed-pz-ubicacion').value.trim();
+            pz.notas = document.getElementById('ed-pz-notas').value.trim();
+            const nuevaFoto = await procesarImagen(document.getElementById('ed-pz-foto'));
+            if (nuevaFoto) pz.foto = nuevaFoto;
+        } else if (tipo === 'eventos') {
+            const ev = data.eventos.find(x => x.id === id);
+            const nombre = document.getElementById('ed-ev-nombre').value.trim();
+            const fecha = document.getElementById('ed-ev-fecha').value;
+            if (!nombre || !fecha) return alert('Nombre y fecha son obligatorios.');
+            ev.nombre = nombre;
+            ev.fecha = fecha;
+            ev.lugar = document.getElementById('ed-ev-lugar').value.trim();
+            ev.categoria = document.getElementById('ed-ev-categoria').value;
+            ev.piezas = parseInt(document.getElementById('ed-ev-piezas').value) || 0;
+            ev.resultado = document.getElementById('ed-ev-resultado').value.trim();
+            ev.notas = document.getElementById('ed-ev-notas').value.trim();
+            data.eventos.sort((a, b) => a.fecha.localeCompare(b.fecha));
+        } else if (tipo === 'deseos') {
+            const d = data.deseos.find(x => x.id === id);
+            const item = document.getElementById('ed-d-item').value.trim();
+            if (!item) return alert('El nombre no puede estar vacío.');
+            d.item = item;
+            d.notas = document.getElementById('ed-d-notas').value.trim();
+        }
+
+        cerrarEdicion();
+        save();
+        if (tipo === 'eventos') renderCalendario();
+    }
+
+    function borrar(tipo, id) {
+        if (confirm('¿Eliminar este registro?')) {
+            data[tipo] = data[tipo].filter(x => x.id !== id);
+            save();
+            if (tipo === 'eventos') renderCalendario();
+        }
+    }
+
+    function verFoto(src) {
+        document.getElementById('modal-img').src = src;
+        document.getElementById('photo-modal').style.display = 'flex';
+    }
+
+    function cambiarMes(delta) {
+        calDate.setMonth(calDate.getMonth() + delta);
+        renderCalendario();
+    }
+
+    function renderCalendario() {
+        const year = calDate.getFullYear();
+        const month = calDate.getMonth();
+        const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        document.getElementById('cal-mes-titulo').innerText = `${meses[month]} ${year}`;
+
+        const grid = document.getElementById('cal-grid');
+        const dows = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+        let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const offset = (firstDay === 0 ? 6 : firstDay - 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        for (let i = 0; i < offset; i++) {
+            html += `<div class="cal-day empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const evs = data.eventos.filter(e => e.fecha === dateStr);
+            const isToday = dateStr === todayStr ? 'today' : '';
+            const hasEv = evs.length > 0 ? 'has-event' : '';
+            const titleAttr = evs.map(e => e.nombre).join(' / ');
+            html += `<div class="cal-day ${isToday} ${hasEv}" title="${titleAttr}" onclick="filtrarPorFecha('${dateStr}', ${evs.length})">${d}</div>`;
+        }
+        grid.innerHTML = html;
+    }
+
+    function filtrarPorFecha(dateStr, count) {
+        if (count > 0) {
+            const evs = data.eventos.filter(e => e.fecha === dateStr);
+            alert('🏆 Eventos el ' + dateStr.split('-').reverse().join('/') + ':\n\n' + evs.map(e => `• ${e.nombre} (${e.categoria}${e.lugar ? ' - ' + e.lugar : ''})`).join('\n'));
+        } else {
+            document.getElementById('ev-fecha').value = dateStr;
+        }
+    }
+
+    function render() {
+        const q = document.getElementById('buscador').value.toLowerCase();
+
+        document.getElementById('stat-total').innerText = data.puzzles.length;
+        const totalPiezas = data.puzzles.reduce((acc, p) => acc + (parseInt(p.piezas) || 0), 0);
+        document.getElementById('stat-piezas').innerText = totalPiezas.toLocaleString('es-ES');
+        document.getElementById('stat-eventos').innerText = data.eventos.length;
+
+        const snap = localStorage.getItem('puzzles_eva_auto_snapshot');
+        document.getElementById('btn-auto-restore').style.display = snap ? 'inline-block' : 'none';
+
+        const fPuzzles = data.puzzles.filter(p => `${p.marca} ${p.nombre} ${p.piezas} ${p.estado} ${p.ubicacion || ''} ${p.notas || ''}`.toLowerCase().includes(q));
+        document.getElementById('lista-puzzles').innerHTML = fPuzzles.map(p => {
+            const badgeClass = p.estado === 'Completado' ? 'done' : (p.estado === 'En proceso' ? 'wip' : '');
+            return `
+            <div class="item-card">
+                ${p.foto ? `<img src="${p.foto}" class="item-thumb" onclick="verFoto('${p.foto}')">` : ''}
+                <div class="item-info">
+                    <h3>${p.nombre}</h3>
+                    <div class="item-meta">${p.marca}${p.piezas ? ' · ' + p.piezas + ' piezas' : ''}</div>
+                    ${p.ubicacion ? `<div class="item-loc">📍 ${p.ubicacion}</div>` : ''}
+                    <div>
+                        <span class="badge ${badgeClass}">${p.estado}</span>
+                        ${p.tiempo ? `<span class="badge time">⏱️ ${p.tiempo}</span>` : ''}
+                    </div>
+                    ${p.notas ? `<div class="item-notes">${p.notas}</div>` : ''}
+                </div>
+                <div class="actions">
+                    <button class="btn-small btn-edit" onclick="abrirEdicion('puzzles', ${p.id})">Editar</button>
+                    <button class="btn-small btn-del" onclick="borrar('puzzles', ${p.id})">✕</button>
+                </div>
+            </div>`;
+        }).join('');
+
+        const fEventos = data.eventos.filter(e => `${e.nombre} ${e.fecha} ${e.lugar || ''} ${e.categoria} ${e.resultado || ''} ${e.notas || ''}`.toLowerCase().includes(q));
+        document.getElementById('lista-eventos').innerHTML = fEventos.map(e => {
+            const fechaFormateada = e.fecha.split('-').reverse().join('/');
+            return `
+            <div class="item-card" style="border-left-color: var(--accent-comp);">
+                <div class="item-info">
+                    <h3>🏆 ${e.nombre}</h3>
+                    <div class="item-meta">📅 ${fechaFormateada}${e.lugar ? ' · ' + e.lugar : ''}</div>
+                    <div>
+                        <span class="badge comp">${e.categoria}${e.piezas ? ' · ' + e.piezas + ' pzs' : ''}</span>
+                        ${e.resultado ? `<span class="badge done">🏅 ${e.resultado}</span>` : ''}
+                    </div>
+                    ${e.notas ? `<div class="item-notes">${e.notas}</div>` : ''}
+                </div>
+                <div class="actions">
+                    <button class="btn-small btn-ics" onclick="descargarICS(${e.id})" title="Añadir al calendario del iPhone">📅 iCal</button>
+                    <button class="btn-small btn-edit" onclick="abrirEdicion('eventos', ${e.id})">Editar</button>
+                    <button class="btn-small btn-del" onclick="borrar('eventos', ${e.id})">✕</button>
+                </div>
+            </div>`;
+        }).join('');
+
+        const fDeseos = data.deseos.filter(d => `${d.item} ${d.notas}`.toLowerCase().includes(q));
+        document.getElementById('lista-deseos').innerHTML = fDeseos.map(d => `
+            <div class="item-card" style="border-left-color: var(--accent-gold);">
+                <div class="item-info">
+                    <h3>${d.item}</h3>
+                    ${d.notas ? `<div class="item-notes">${d.notas}</div>` : ''}
+                </div>
+                <div class="actions">
+                    <button class="btn-small btn-move" onclick="moverAColeccion(${d.id})">¡Lo tengo!</button>
+                    <button class="btn-small btn-edit" onclick="abrirEdicion('deseos', ${d.id})">Editar</button>
+                    <button class="btn-small btn-del" onclick="borrar('deseos', ${d.id})">✕</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function importarDatos(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (parsed.puzzles && parsed.eventos) {
+                    data = parsed;
+                    if (!data.deseos) data.deseos = [];
+                    save();
+                    renderCalendario();
+                    alert('¡Colección y calendario restaurados con éxito!');
+                } else throw new Error();
+            } catch { alert('El archivo seleccionado no es válido.'); }
+        };
+        reader.readAsText(file);
+    }
+
+    render();
+    renderCalendario();
+    autoBackupOnOpen();
+</script>
+</body>
+</html>
